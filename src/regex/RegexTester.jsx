@@ -181,7 +181,9 @@ function ItemTip({ hover, query }) {
         <L>{it.name}</L>
       </div>
       <div className="item-tip-body">
-        <L className="cls">{it.base.c}</L>
+        <L className="cls" text={`Item Class: ${it.base.c}`}>
+          {it.base.c}
+        </L>
         {it.base.p.map((p, i) => {
           const [k, v] = p.split(": ");
           return (
