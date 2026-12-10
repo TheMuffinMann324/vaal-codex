@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 //   #/              home
 //   #/tree          passive tree        #/tree/<nodeId>   tree centred on a node
 //   #/skills        skill gems          #/skills/<slug>   a gem opened in the detail dialog
+//   #/regex         regex tester (random items + the game's search)
 
-export const PAGES = ["home", "tree", "skills"];
+export const PAGES = ["home", "tree", "skills", "regex"];
 
 function read() {
   const [page = "", ...rest] = window.location.hash.replace(/^#\/?/, "").split("/");

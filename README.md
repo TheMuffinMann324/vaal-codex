@@ -1,6 +1,6 @@
 # Vaal Codex
 
-A React + Vite site with a **Passive Tree** tab and a **Skills** tab. All data and icons come
+A React + Vite site with a **Passive Tree** tab, a **Skills** tab and a **Regex Tester**. All data and icons come
 from the installed game files through `poe2dm`.
 
 ## Updating the data
@@ -13,7 +13,8 @@ Or run it by hand from the `poe2dm` folder:
 ```
 
 This writes `tree.json`, `gems.json`, `tree-icons.jpg` and `gem-icons.jpg` (icon sprite sheets), and
-`tree-art/` (the passive screen's own textures: node frames in their normal / can-allocate /
+`items.json` + `item-art/` (equipment bases, their modifier pools and rare-name words, for the
+Regex Tester), and `tree-art/` (the passive screen's own textures: node frames in their normal / can-allocate /
 allocated states, class start plates, connection textures, the backdrop).
 
 The tree is the 1.0 PTR one (with Duelist, Shadow, Knight, Infiltrator and Assassin) while
@@ -47,6 +48,8 @@ To deploy, either upload the contents of `dist/`, or use a GitHub Actions workfl
 | `src/components/SiteHeader.jsx` | Top bar: logo, tabs with game art icons (Book of Skill, Uncut Skill Gem), search button |
 | `src/components/SearchPalette.jsx` | Ctrl+K search across gems and notable/keystone passives |
 | `src/pages/Home.jsx` | Landing page: stats, feature cards, keystone showcase |
+| `src/regex/RegexTester.jsx` | Regex Tester: the vendor window, refresh, item tooltip with matched lines highlighted |
+| `src/regex/items.js` | Rolls random items like the game (spawn weights by tag, one mod per family) and the game's search rules (terms, "quotes", !negation) |
 | `src/tree/engine.js` | Canvas renderer for the tree (pan, zoom, hover, pick), drawn with the game's frames and line textures |
 | `src/tree/art.js` | Loads `tree-art/`: which frame a node wears, line textures turned into nested strokes |
 | `src/tree/planner.js` | Planner rules: shortest-path allocation, removal, share links (with attribute / "select one" choices), stat totals |

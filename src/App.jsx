@@ -7,6 +7,7 @@ import SearchPalette from "./components/SearchPalette.jsx";
 import Home from "./pages/Home.jsx";
 import PassiveTree from "./tree/PassiveTree.jsx";
 import Skills from "./skills/Skills.jsx";
+import RegexTester from "./regex/RegexTester.jsx";
 
 export default function App() {
   const { page, param } = useRoute();
@@ -29,6 +30,11 @@ export default function App() {
             <section className={cn("absolute inset-0", page !== "tree" && "invisible")}>
               <PassiveTree active={page === "tree"} nodeParam={page === "tree" ? param : ""} />
             </section>
+          )}
+          {page === "regex" && (
+            <div className="absolute inset-0 overflow-y-auto">
+              <RegexTester />
+            </div>
           )}
           {page === "skills" && (
             <div className="absolute inset-0 overflow-y-auto" id="skills-scroll">
