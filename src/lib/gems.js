@@ -17,7 +17,7 @@ export function prepareGems(data) {
     const list = data.list.map((g) => ({
       ...g,
       slug: slug(g.n),
-      text: [g.n, g.k, g.cat, ...g.t, g.d || "", ...g.s1, ...g.s20, ...(g.q || [])].join("\n").toLowerCase(),
+      text: [g.n, g.k, g.cat, ...g.t, g.d || "", ...g.s1, ...g.s20, ...(g.q || []), ...sourceList(g), g.gr ? "granted" : ""].join("\n").toLowerCase(),
     }));
     cache.set(data, { list, bySlug: new Map(list.map((g) => [g.slug, g])), atlas: data.atlas, art: data.art });
   }
@@ -25,3 +25,16 @@ export function prepareGems(data) {
 }
 
 export const colourOf = (g) => GEM_COLOUR[g.col] ?? GEM_COLOUR[""];
+
+/** Where a skill comes from besides gems: item types, unique items, passives (ascendancy: node). */
+export function sourceList(g) {
+  const s = g.src || {};
+  return [...(s.items || []), ...(s.uniques || []), ...(s.passives || [])];
+}
+
+/** "Absent Amulet, Deadeye: Called Shots and 3 more" */
+export function sourceText(g, max = 4) {
+  const all = sourceList(g);
+  if (!all.length) return null;
+  return all.length > max ? `${all.slice(0, max).join(", ")} and ${all.length - max} more` : all.join(", ");
+}

@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import AtlasIcon from "../components/AtlasIcon.jsx";
 import { qualityLine, rangeLine, rangeLines } from "./ranges.js";
 
-import { GEM_COLOUR } from "../lib/gems.js";
+import { GEM_COLOUR, sourceText } from "../lib/gems.js";
 
 const ATTR = { Str: "Str", Dex: "Dex", Int: "Int" };
 
@@ -55,6 +55,12 @@ export default function GemTooltip({ g, atlas, compact = false }) {
         {g.cd && <Prop label="Cooldown Time">{g.cd.toFixed(2)} sec</Prop>}
         {reqs.length > 0 && <Prop label="Requires">{reqs.join(", ")}</Prop>}
         {g.w && <Prop label="Requires">{g.w}</Prop>}
+        {/* skills that items or passives grant: where from (never found as a gem when g.gr) */}
+        {g.gr ? (
+          <Prop label="Granted by">{sourceText(g) || <span className="text-[#8a857b]">no known source in the game files</span>}</Prop>
+        ) : (
+          sourceText(g) && <Prop label="Also granted by">{sourceText(g)}</Prop>
+        )}
       </div>
 
       {g.d && (

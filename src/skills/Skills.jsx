@@ -26,6 +26,11 @@ const SORTS = {
   category: { label: "Category", key: (g) => (g.k === "Support" ? "~" : g.cat) },
 };
 const VIEW_KEY = "vaal-codex-gem-view";
+// gems you can find vs. skills only items or passives grant (Cast on Critical, Called Shots...)
+const SOURCES = [
+  { id: "gem", label: "Gems you can find", test: (g) => !g.gr },
+  { id: "granted", label: "Granted by items or passives", test: (g) => !!g.gr },
+];
 
 export default function Skills({ slugParam }) {
   const { data, error } = useData("gems.json");
@@ -91,6 +96,13 @@ function Filters({ gems, f, set }) {
           </FacetRow>
         ))}
       </Facet>
+      <Facet title="Source">
+        {SOURCES.map((o) => (
+          <FacetRow key={o.id} on={f.sources.includes(o.id)} onClick={() => set({ sources: toggle(f.sources, o.id) })} count={count(o.test)}>
+            {o.label}
+          </FacetRow>
+        ))}
+      </Facet>
       <Facet title="Colour">
         {COLOURS.map((c) => (
           <FacetRow key={c.id || "none"} on={f.colours.includes(c.id)} onClick={() => set({ colours: toggle(f.colours, c.id) })} count={count((g) => g.col === c.id)}>
@@ -123,7 +135,7 @@ function Filters({ gems, f, set }) {
 }
 
 function SkillsPage({ gems, slugParam }) {
-  const [f, setF] = useState({ query: "", types: [], colours: [], cats: [], weapons: [] });
+  const [f, setF] = useState({ query: "", types: [], colours: [], cats: [], weapons: [], sources: [] });
   const set = (patch) => setF((prev) => ({ ...prev, ...patch }));
   const [sort, setSort] = useState({ by: "name", dir: 1 });
   const [view, setView] = useState(() => localStorage.getItem(VIEW_KEY) || "grid");
@@ -140,13 +152,14 @@ function SkillsPage({ gems, slugParam }) {
           (!f.colours.length || f.colours.includes(g.col)) &&
           (!f.cats.length || (g.k !== "Support" && f.cats.includes(g.cat))) &&
           (!f.weapons.length || f.weapons.includes(g.w)) &&
+          (!f.sources.length || SOURCES.some((o) => f.sources.includes(o.id) && o.test(g))) &&
           (!q || g.text.includes(q)),
       )
       .sort((a, b) => {
         const x = key(a), y = key(b);
         return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * sort.dir || a.n.localeCompare(b.n);
       });
-  }, [gems, f.types, f.colours, f.cats, f.weapons, q, sort]);
+  }, [gems, f.types, f.colours, f.cats, f.weapons, f.sources, q, sort]);
   const groups = useMemo(
     () => TYPES.map((t) => ({ ...t, items: shown.filter((g) => g.k === t.id) })).filter((t) => t.items.length),
     [shown],
@@ -157,9 +170,10 @@ function SkillsPage({ gems, slugParam }) {
     ...f.colours.map((v) => ({ label: COLOURS.find((c) => c.id === v).label, clear: () => set({ colours: toggle(f.colours, v) }) })),
     ...f.cats.map((v) => ({ label: v, clear: () => set({ cats: toggle(f.cats, v) }) })),
     ...f.weapons.map((v) => ({ label: v, clear: () => set({ weapons: toggle(f.weapons, v) }) })),
+    ...f.sources.map((v) => ({ label: SOURCES.find((o) => o.id === v).label, clear: () => set({ sources: toggle(f.sources, v) }) })),
   ];
   const filtered = chips.length > 0 || !!f.query;
-  const reset = () => setF({ query: "", types: [], colours: [], cats: [], weapons: [] });
+  const reset = () => setF({ query: "", types: [], colours: [], cats: [], weapons: [], sources: [] });
 
   useEffect(() => {
     const onKey = (e) => {
@@ -393,6 +407,11 @@ function SkillsPage({ gems, slugParam }) {
   );
 }
 
+/** Marks a skill that only items or passives grant (it never drops as a gem). */
+function GrantedTag() {
+  return <span className="flex-none rounded bg-[#2a2440] px-1.5 py-px text-[10.5px] font-bold text-[#c9b6ee]">Granted</span>;
+}
+
 const GemTile = memo(function GemTile({ g, atlas, onHover, onOpen }) {
   const c = colourOf(g);
   const tags = g.t.filter((t) => t !== g.cat && t !== "Support").slice(0, 3);
@@ -406,7 +425,10 @@ const GemTile = memo(function GemTile({ g, atlas, onHover, onOpen }) {
     >
       <AtlasIcon atlas={atlas} index={g.i} size={46} className="rounded-lg border" style={{ borderColor: `color-mix(in srgb, ${c} 50%, #232833)` }} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[14.5px] leading-tight font-bold text-white">{g.n}</div>
+        <div className="flex items-center gap-1.5">
+          <span className="truncate text-[14.5px] leading-tight font-bold text-white">{g.n}</span>
+          {g.gr && <GrantedTag />}
+        </div>
         <div className="mt-1 truncate text-[12.5px] font-medium text-ash">
           <span className="font-semibold" style={{ color: c }}>
             {g.k === "Support" ? "Support" : g.cat}
@@ -438,6 +460,7 @@ const GemRow = memo(function GemRow({ g, atlas, onHover, onOpen }) {
         >
           <AtlasIcon atlas={atlas} index={g.i} size={32} className="rounded-md border" style={{ borderColor: `color-mix(in srgb, ${c} 50%, #232833)` }} />
           {g.n}
+          {g.gr && <GrantedTag />}
         </a>
       </td>
       <td className="px-3 py-2 font-semibold" style={{ color: c }}>
