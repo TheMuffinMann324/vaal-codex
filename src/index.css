@@ -1,0 +1,408 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/manrope";
+
+@import "@fontsource/alegreya-sc/400.css";
+@import "@fontsource/alegreya-sc/500.css";
+@import "@fontsource/alegreya-sc/700.css";
+@import "@fontsource/alegreya/400-italic.css";
+@import "@fontsource/alegreya/500.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Design tokens (names kept from the previous theme so every page picks them up)
+  soot   #0c0e12  page
+  stone  #13161c  panels and cards
+  raise  #1a1e26  hovered / raised
+  iron   #232833  hairlines
+  bone   #eceae5  text
+  ash    #8a919e  secondary text
+  bronze #e0a944  the one accent: active states, primary action
+*/
+@theme inline {
+  --font-heading: "Manrope Variable", system-ui, sans-serif;
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-game: "Alegreya SC", Georgia, serif;
+  --font-game-italic: "Alegreya", Georgia, serif;
+  --color-soot: #0c0e12;
+  --color-stone: #13161c;
+  --color-raise: #1a1e26;
+  --color-iron: #232833;
+  --color-bone: #eceae5;
+  --color-ash: #8a919e;
+  --color-bronze: #e0a944;
+  --color-gold: #e0a944;  --color-str: #c8553f;
+  --color-dex: #5fa55a;
+  --color-int: #4f86d9;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: var(--radius);
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
+}
+
+:root {
+  color-scheme: dark;
+  --background: #0c0e12;
+  --foreground: #eceae5;
+  --card: #13161c;
+  --card-foreground: #eceae5;
+  --popover: #161a21;
+  --popover-foreground: #eceae5;
+  --primary: #e0a944;
+  --primary-foreground: #14100a;
+  --secondary: #1a1e26;
+  --secondary-foreground: #eceae5;
+  --muted: #1a1e26;
+  --muted-foreground: #8a919e;
+  --accent: #1f242d;
+  --accent-foreground: #ffffff;
+  --destructive: #e5604a;
+  --border: #232833;
+  --input: #2a303c;
+  --ring: #e0a944;
+  --chart-1: #e0a944;
+  --chart-2: #4f86d9;
+  --chart-3: #5fa55a;
+  --chart-4: #c8553f;
+  --chart-5: #8a919e;
+  --radius: 8px;
+  --sidebar: #13161c;
+  --sidebar-foreground: #eceae5;
+  --sidebar-primary: #e0a944;
+  --sidebar-primary-foreground: #14100a;
+  --sidebar-accent: #1f242d;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #232833;
+  --sidebar-ring: #e0a944;
+}
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body,
+  #root {
+    @apply h-full;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .font-heading {
+    font-weight: 700;
+    letter-spacing: -0.022em;
+  }
+  html {
+    @apply font-sans;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-bronze);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ---------- sprite sheet icons ---------- */
+.atlas-icon {
+  flex: none;
+  background-color: #12100d;
+  background-repeat: no-repeat;
+}
+
+/* a gem/node socket: the dark recessed frame the game puts around icons */
+.socket {
+  border: 1px solid #2e3440;
+  box-shadow: inset 0 0 0 1px #07080a;
+}
+
+/* ---------- passive tree canvas ---------- */
+.tree-canvas {
+  cursor: grab;
+}
+.tree-canvas.dragging {
+  cursor: grabbing;
+}
+.tree-canvas.over {
+  cursor: pointer;
+}
+
+/* ---------- in-game style gem tooltip ---------- */
+.poe-tip {
+  --gem: #4fc3b8;
+  --prop: #a6a29a;
+  --val: #ffffff;
+  --mod: #a3aaff;
+  --desc: #d1b583;
+  /* body text in the site's sans-serif for readability; only the gem name keeps the game's serif */
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.005em;
+  color: var(--prop);
+  background: #08090a;
+  border: 1px solid #2c2a26;
+  box-shadow: 0 0 0 1px #000, 0 24px 60px rgba(0, 0, 0, 0.6);
+  position: relative;
+  overflow: hidden;
+}
+.poe-tip-compact {
+  font-size: 13.5px;
+}
+.poe-tip-compact .poe-tip-desc {
+  font-size: 13.5px;
+}
+.poe-tip-compact .poe-tip-foot {
+  display: none;
+}
+.poe-tip::before {
+  /* faint colour wash where the game shows its skill artwork */
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 260px;
+  background: radial-gradient(120% 90% at 75% 0%, color-mix(in srgb, var(--wash) 28%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.poe-tip > * {
+  position: relative;
+}
+.poe-tip-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
+  background: linear-gradient(90deg, rgba(40, 52, 58, 0.85), rgba(16, 20, 24, 0.6) 55%, transparent);
+  border-bottom: 1px solid rgba(160, 140, 100, 0.25);
+}
+.poe-tip-head .atlas-icon {
+  border: 1px solid #4b4538;
+}
+.poe-tip-name {
+  color: var(--gem);
+  font-family: var(--font-game);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.poe-tip-cat {
+  color: var(--gem);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.poe-tip-props {
+  padding: 10px 14px 6px;
+}
+.poe-tip-props .v {
+  color: var(--val);
+}
+.poe-tip-props .tags {
+  color: #a8a29a;
+  text-decoration: underline dotted rgba(168, 162, 154, 0.5);
+  text-underline-offset: 3px;
+}
+.poe-tip-desc {
+  margin: 4px 14px 10px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--desc);
+}
+.poe-tip-sep {
+  height: 1px;
+  margin: 0 22px;
+  background: linear-gradient(90deg, transparent, rgba(184, 156, 110, 0.55), transparent);
+}
+.poe-tip-section {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0 2px;
+}
+.poe-tip-section span {
+  color: #d6d0c4;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 1px 10px;
+  border: 1px solid rgba(160, 150, 130, 0.45);
+  border-bottom: 0;
+  background: linear-gradient(#1d2226, #0e1113);
+}
+.poe-tip-mods > div {
+  text-align: center;
+  color: var(--mod);
+  padding: 2px 14px;
+}
+.poe-tip-mods > div:nth-child(odd) {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.035) 20%, rgba(255, 255, 255, 0.035) 80%, transparent);
+}
+.poe-tip-mods .n {
+  color: var(--val);
+}
+.poe-tip-quality-title {
+  text-align: center;
+  color: var(--val);
+  margin-top: 12px;
+}
+.poe-tip-foot {
+  text-align: center;
+  color: #8a857b;
+  font-size: 12.5px;
+  padding: 10px 14px 12px;
+}
+
+/* ---------- passive node hover card, styled like the in-game passive tooltip ---------- */
+.pt-tip {
+  width: 340px;
+  background: #0a0908;
+  border: 1px solid #3b3428;
+  box-shadow: 0 0 0 1px #000, 0 22px 55px rgba(0, 0, 0, 0.65);
+  border-radius: 6px;
+  padding: 7px 7px 4px;
+  font-family: "Alegreya", Georgia, serif;
+  font-weight: 500;
+}
+.pt-tip-head {
+  position: relative;
+  border-radius: 999px;
+  padding: 6px 22px 7px;
+  text-align: center;
+  background: linear-gradient(180deg, #2b2620 0%, #17140f 55%, #0f0d0a 100%);
+  border: 2px solid #75613f;
+  box-shadow: inset 0 0 0 2px #120f0b, inset 0 0 0 3px rgba(190, 160, 105, 0.35), 0 1px 0 rgba(255, 230, 170, 0.08);
+}
+.pt-tip-head::before,
+.pt-tip-head::after {
+  /* small studs where the frame's ends meet */
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  transform: rotate(45deg);
+  background: #9c8256;
+  box-shadow: 0 0 0 1px #2a2218;
+}
+.pt-tip-head::before {
+  left: 7px;
+}
+.pt-tip-head::after {
+  right: 7px;
+}
+.pt-tip-name {
+  font-family: var(--font-game);
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1.15;
+  color: #e9dcc0;
+  text-shadow: 0 1px 0 #000;
+}
+.pt-tip-name.notable {
+  color: #f0d891;
+}
+.pt-tip-name.keystone {
+  color: #f2b98e;
+}
+.pt-tip-name.asc {
+  color: #dccbff;
+}
+.pt-tip-body {
+  padding: 8px 9px 2px;
+}
+.pt-tip-kind {
+  font-family: var(--font-game);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: #9c968b;
+  padding-bottom: 6px;
+}
+.pt-tip-sep {
+  height: 1px;
+  margin: 0 -2px;
+  background: linear-gradient(90deg, rgba(120, 110, 90, 0.15), rgba(150, 135, 105, 0.55), rgba(120, 110, 90, 0.15));
+}
+.pt-tip-stats {
+  padding: 8px 0;
+  font-size: 17px;
+  line-height: 1.35;
+  color: #8f8fff;
+}
+.pt-tip-stats > div + div {
+  margin-top: 3px;
+}
+.pt-tip-choices {
+  padding: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.pt-tip-choices .lbl {
+  font-family: var(--font-game);
+  font-size: 13.5px;
+  color: #9c968b;
+}
+.pt-tip-choices .opt {
+  color: #8a8578;
+}
+.pt-tip-choices .opt.on {
+  color: #8f8fff;
+}
+.pt-tip-flavour {
+  padding: 0 0 8px;
+  font-style: italic;
+  font-family: var(--font-game-italic);
+  font-size: 15px;
+  line-height: 1.35;
+  color: #b8975f;
+  white-space: pre-line;
+}
+.pt-tip-foot {
+  padding: 6px 9px 6px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: #8f8a80;
+}
