@@ -9,6 +9,7 @@ import { colourOf, COLOUR_NAME, TYPES } from "../lib/gems.js";
 import AtlasIcon from "../components/AtlasIcon.jsx";
 import GameIcon from "../components/GameIcon.jsx";
 import GemTooltip from "./GemTooltip.jsx";
+import GemLevels from "./GemLevels.jsx";
 
 function Fact({ label, children }) {
   return (
@@ -119,6 +120,7 @@ export default function GemDialog({ g, gems, order, onClose }) {
                 </p>
               </aside>
             </div>
+            <GemLevels g={g} />
           </>
         )}
       </DialogContent>
