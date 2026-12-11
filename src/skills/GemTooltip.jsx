@@ -53,6 +53,7 @@ export default function GemTooltip({ g, atlas, compact = false }) {
         {g.as && <Prop label="Attack Speed">{g.as}% of base</Prop>}
         {g.ad && <Prop label="Attack Damage">{range(g.ad[0], g.ad[1])}% of base</Prop>}
         {g.cd && <Prop label="Cooldown Time">{g.cd.toFixed(2)} sec</Prop>}
+        {g.u && <Prop label="Uses">{g.u}</Prop>}
         {reqs.length > 0 && <Prop label="Requires">{reqs.join(", ")}</Prop>}
         {g.w && <Prop label="Requires">{g.w}</Prop>}
         {/* skills that items or passives grant: where from (never found as a gem when g.gr) */}
