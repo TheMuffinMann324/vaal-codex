@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 //   #/uniques       unique items     #/uniques/<search>
 //   #/regex         regex tester (random items + the game's search)
 
-export const PAGES = ["home", "tree", "skills", "uniques", "regex"];
+// "uniques" is hidden for now (src/uniques/Uniques.jsx); add it back here and in SiteHeader to show it
+export const PAGES = ["home", "tree", "skills", "regex"];
 
 function read() {
   const [page = "", ...rest] = window.location.hash.replace(/^#\/?/, "").split("/");
