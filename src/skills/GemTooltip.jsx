@@ -50,6 +50,7 @@ export default function GemTooltip({ g, atlas, compact = false }) {
         )}
         {g.res && <Prop label="Reservation">{g.res}</Prop>}
         {g.ct && !isAttack && <Prop label="Cast Time">{g.ct.toFixed(2)} sec</Prop>}
+        {g.crit && <Prop label="Critical Hit Chance">{g.crit.toFixed(2)}%</Prop>}
         {g.as && <Prop label="Attack Speed">{g.as}% of base</Prop>}
         {g.ad && <Prop label="Attack Damage">{range(g.ad[0], g.ad[1])}% of base</Prop>}
         {g.cd && <Prop label="Cooldown Time">{g.cd.toFixed(2)} sec</Prop>}

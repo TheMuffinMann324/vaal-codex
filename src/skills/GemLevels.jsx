@@ -1,86 +1,96 @@
-import { useEffect, useState } from "react";
 import { useData } from "../data.js";
-import { cn } from "@/lib/utils";
 
-/** Level picker for a gem: every gem level's requirement, cost, damage and stats (gem-levels/<slug>.json). */
+/** Every gem level in one table (gem-levels/<slug>.json): requirement, cost, damage and each stat that changes. */
 export default function GemLevels({ g }) {
   if (!g.lvf) return null;
   return <Levels key={g.slug} g={g} />;
 }
 
+const NUM = /[+-]?\d+(?:\.\d+)?/g;
+
+function buildColumns(data) {
+  const cols = [];
+  const add = (key, header, get) => {
+    const vals = data.map(get);
+    if (vals.some((v) => v !== null && v !== undefined && v !== "")) cols.push({ key, header, vals });
+  };
+  const varies = (get) => new Set(data.map((r) => JSON.stringify(get(r) ?? null))).size > 1;
+
+  add("req", "Requires Level", (r) => r.req);
+  const unit = data.find((r) => r.cost)?.cost.replace(/^[\d.]+\s*/, "");
+  add("cost", unit || "Cost", (r) => r.cost?.match(NUM)?.[0]);
+  add("res", "Spirit", (r) => r.res?.match(NUM)?.[0]);
+
+  // attack damage per part ("Trap", "Projectiles"), or the skill's single figure
+  const parts = [];
+  for (const r of data) for (const s of r.sec) if (s.ad && !parts.includes(s.l ?? "")) parts.push(s.l ?? "");
+  if (parts.length) {
+    for (const p of parts) add(`ad:${p}`, p || "Damage", (r) => r.sec.find((s) => (s.l ?? "") === p)?.ad && `${r.sec.find((s) => (s.l ?? "") === p).ad}%`);
+  } else if (data.some((r) => r.ad)) {
+    add("ad", "Damage", (r) => r.ad && `${r.ad}%`);
+  }
+  if (varies((r) => r.crit)) add("crit", "Crit", (r) => r.crit && `${r.crit}%`);
+  if (varies((r) => r.cd)) add("cd", "Cooldown", (r) => r.cd && `${r.cd}s`);
+  if (varies((r) => r.u)) add("u", "Uses", (r) => r.u);
+
+  // every stat line whose numbers change between levels, matched by its wording
+  const keys = [];
+  const cells = data.map((r) => {
+    const m = new Map();
+    for (const s of r.sec) {
+      for (const line of s.s) {
+        const tpl = line.replace(NUM, "#");
+        const key = `${s.l ?? ""}|${tpl}`;
+        if (!keys.some((k) => k.key === key)) keys.push({ key, label: s.l, tpl });
+        m.set(key, (line.match(NUM) || []).join("–"));
+      }
+    }
+    return m;
+  });
+  for (const k of keys) {
+    const vals = cells.map((m) => m.get(k.key) ?? "");
+    if (new Set(vals).size > 1) cols.push({ key: k.key, header: k.tpl, sub: k.label, vals, stat: true });
+  }
+  return cols;
+}
+
 function Levels({ g }) {
   const { data, error } = useData(`gem-levels/${g.slug}.json`);
-  const [lv, setLv] = useState(1);
-  useEffect(() => setLv(1), [g]);
   if (error) return null;
-  if (!data) return <div className="h-24 animate-pulse rounded-xl border border-iron bg-soot" />;
-  const max = data.length;
-  const row = data[Math.min(lv, max) - 1];
-  const facts = [
-    ["Requires level", row.req],
-    ["Cost", row.cost],
-    ["Reservation", row.res],
-    ["Attack damage", row.ad && `${row.ad}% of base`],
-    ["Critical hit chance", row.crit && `${row.crit}%`],
-    ["Cooldown", row.cd && `${row.cd.toFixed(2)} sec`],
-    ["Uses", row.u],
-  ].filter(([, v]) => v !== null && v !== undefined && v !== "");
-  const quick = [1, 5, 10, 15, 20, max].filter((v, i, a) => v <= max && a.indexOf(v) === i);
+  if (!data) return <div className="mx-5 mb-5 h-24 animate-pulse rounded-xl border border-iron bg-soot md:mx-7" />;
+  const cols = buildColumns(data);
 
   return (
     <section className="border-t border-iron p-5 md:p-7">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-[15px] font-bold text-white">
-          Gem level <span className="text-bronze tabular-nums">{row.lv}</span>
-          <span className="ml-1 text-[13px] font-medium text-ash">of {max}</span>
-        </h3>
-        <div className="flex gap-1">
-          {quick.map((v) => (
-            <button
-              key={v}
-              onClick={() => setLv(v)}
-              className={cn(
-                "h-7 min-w-9 rounded-md border px-2 text-[12.5px] font-bold tabular-nums",
-                lv === v ? "border-bronze bg-bronze text-[#17110a]" : "border-iron bg-raise text-bone hover:border-[#3a404c]",
-              )}
-            >
-              {v}
-            </button>
-          ))}
-        </div>
-      </div>
-      <input
-        type="range"
-        min={1}
-        max={max}
-        value={lv}
-        onChange={(e) => setLv(+e.target.value)}
-        aria-label="Gem level"
-        className="mt-3 w-full accent-[#e0a944]"
-      />
-
-      <div className="mt-4 grid gap-5 md:grid-cols-[260px_1fr]">
-        <dl className="self-start rounded-xl border border-iron bg-soot px-4">
-          {facts.map(([k, v]) => (
-            <div key={k} className="flex items-baseline justify-between gap-4 border-b border-iron py-2 text-[13.5px] last:border-0">
-              <dt className="text-ash">{k}</dt>
-              <dd className="text-right font-semibold text-white tabular-nums">{v}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="space-y-3">
-          {row.sec.map((s, i) => (
-            <div key={i}>
-              {s.l && <div className="mb-1 text-[12px] font-bold tracking-wide text-ash uppercase">{s.l}</div>}
-              <ul className="space-y-0.5 text-[13.5px] text-[#8888ff]">
-                {s.s.map((l, j) => (
-                  <li key={j}>{l}</li>
+      <h3 className="mb-3 font-heading text-[18px] text-[#e0a944]">
+        Level Effect <span className="text-ash">/{data.length}</span>
+      </h3>
+      <div className="overflow-x-auto rounded-lg border border-iron">
+        <table className="w-full min-w-max border-collapse text-[13.5px] tabular-nums">
+          <thead>
+            <tr className="border-b border-iron bg-[#101318] text-left">
+              <th className="px-3 py-2.5 font-bold text-white">Level</th>
+              {cols.map((c) => (
+                <th key={c.key} className="max-w-56 px-3 py-2.5 align-bottom font-bold text-white" title={c.stat ? c.header : undefined}>
+                  {c.sub && <div className="text-[11px] font-semibold text-ash">{c.sub}</div>}
+                  <div className={c.stat ? "line-clamp-2 text-[12.5px] font-semibold whitespace-normal" : ""}>{c.header}</div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((r, i) => (
+              <tr key={r.lv} className={i % 2 ? "bg-[#0b0d11]" : "bg-[#14171d]"}>
+                <td className="border-t border-iron/60 px-3 py-2.5 text-bone">{r.lv}</td>
+                {cols.map((c) => (
+                  <td key={c.key} className="border-t border-iron/60 px-3 py-2.5 text-bone">
+                    {c.vals[i] ?? ""}
+                  </td>
                 ))}
-              </ul>
-            </div>
-          ))}
-          {!row.sec.length && <p className="text-[13px] text-ash">No stats at this level.</p>}
-        </div>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
   );
