@@ -44,7 +44,7 @@ export default function GemTooltip({ g, atlas, compact = false }) {
       <div className="poe-tip-props">
         {g.t.some((t) => t !== g.cat) && <div className="tags">{g.t.filter((t) => t !== g.cat).join(", ")}</div>}
         {g.tier > 0 && <Prop label="Tier">{g.tier}</Prop>}
-        {topLevel > 1 && <Prop label="Level">(1–{topLevel})</Prop>}
+        {topLevel > (g.ml || 1) && <Prop label="Level">({g.ml || 1}–{topLevel})</Prop>}
         {g.cr && (
           <Prop label="Cost">
             <Segs segs={rangeLine(g.cr[0], g.cr[1])} />
@@ -55,7 +55,11 @@ export default function GemTooltip({ g, atlas, compact = false }) {
         {g.crit && <Prop label="Critical Hit Chance">{g.crit.toFixed(2)}%</Prop>}
         {g.as && <Prop label="Attack Speed">{g.as}% of base</Prop>}
         {g.ad && <Prop label="Attack Damage">{range(g.ad[0], g.ad[1])}% of base</Prop>}
-        {g.cd && <Prop label="Cooldown Time">{g.cd.toFixed(2)} sec</Prop>}
+        {g.cd && (
+          <Prop label="Cooldown Time">
+            {g.cdr && g.cdr[0] !== g.cdr[1] ? `(${g.cdr[0].toFixed(2)}–${g.cdr[1].toFixed(2)})` : g.cd.toFixed(2)} sec
+          </Prop>
+        )}
         {g.u && <Prop label="Uses">{g.u}</Prop>}
         {reqs.length > 0 && <Prop label="Requires">{reqs.join(", ")}</Prop>}
         {g.w && <Prop label="Requires">{g.w}</Prop>}
@@ -87,6 +91,15 @@ export default function GemTooltip({ g, atlas, compact = false }) {
               <div className="poe-tip-sep my-2" />
             )}
             <div className="poe-tip-sep" />
+            {/* this part's own crit / attack damage when it differs from the gem's */}
+            {((sec.crit && sec.crit !== g.crit) || (sec.ad && i > 0 && JSON.stringify(sec.ad) !== JSON.stringify(g.ad))) && (
+              <div className="poe-tip-props pt-1">
+                {sec.crit && sec.crit !== g.crit && <Prop label="Critical Hit Chance">{sec.crit.toFixed(2)}%</Prop>}
+                {sec.ad && i > 0 && JSON.stringify(sec.ad) !== JSON.stringify(g.ad) && (
+                  <Prop label="Attack Damage">{range(sec.ad[0], sec.ad[1])}%</Prop>
+                )}
+              </div>
+            )}
             <div className="poe-tip-mods py-1">
               {lines.map((segs, j) => (
                 <div key={j}>
