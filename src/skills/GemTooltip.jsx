@@ -25,7 +25,9 @@ const range = (lo, hi) => (lo === hi ? `${lo}` : `(${lo}–${hi})`);
 export default function GemTooltip({ g, atlas, compact = false }) {
   const topLevel = Math.min(g.max, 20);
   const attrs = g.a.map((a) => ATTR[a.split(" ")[0]] || a.split(" ")[0]);
-  const reqs = [g.lr && `Level ${range(g.lr[0], g.lr[1])}`, ...attrs].filter(Boolean);
+  // attribute requirements with their values when known: "(4–86) Dex"
+  const attrReqs = g.ar?.length ? g.ar.map(([a, lo, hi]) => `${range(lo, hi)} ${a}`) : attrs;
+  const reqs = [g.lr && `Level ${range(g.lr[0], g.lr[1])}`, ...attrReqs].filter(Boolean);
   const sections = g.sec?.length ? g.sec : [{ l: null, s1: g.s1, s20: g.s20 }];
   const isAttack = g.cat === "Attack";
 
@@ -101,6 +103,19 @@ export default function GemTooltip({ g, atlas, compact = false }) {
           <div className="poe-tip-quality-title">Additional Effects From Quality:</div>
           <div className="poe-tip-mods pb-1">
             {g.q.map((l, j) => (
+              <div key={j}>
+                <Segs segs={qualityLine(l)} />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {g.q2?.length > 0 && (
+        <>
+          <div className="poe-tip-quality-title">Alternate Quality:</div>
+          <div className="poe-tip-mods pb-1">
+            {g.q2.map((l, j) => (
               <div key={j}>
                 <Segs segs={qualityLine(l)} />
               </div>

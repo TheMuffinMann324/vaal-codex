@@ -17,6 +17,7 @@ function buildColumns(data) {
   const varies = (get) => new Set(data.map((r) => JSON.stringify(get(r) ?? null))).size > 1;
 
   add("req", "Requires Level", (r) => r.req);
+  for (const a of ["Str", "Dex", "Int"]) add(`attr:${a}`, a, (r) => r.attr?.[a]);
   const unit = data.find((r) => r.cost)?.cost.replace(/^[\d.]+\s*/, "");
   add("cost", unit || "Cost", (r) => r.cost?.match(NUM)?.[0]);
   add("res", "Spirit", (r) => r.res?.match(NUM)?.[0]);
