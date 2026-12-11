@@ -53,7 +53,8 @@ function build(raw) {
     adj.get(e.b).push(e);
   }
   for (const n of nodes) {
-    n.text = [n.n, ...n.s, n.a || "", KIND[n.k], ...(n.c || [])].join("\n").toLowerCase();
+    if (n.ov) n.base = { n: n.n, s: n.s, i: n.i };
+    n.text = searchText(n);
     n.ring = n.a && n.k !== "ascstart" ? ASC_RING[n.k] || STYLE[n.k].c : STYLE[n.k].c;
   }
   // a node from another copy of the tree (a build kept across a hot reload) has none here
@@ -69,6 +70,8 @@ function build(raw) {
   const ascendancies = live.filter((n) => n.k === "ascstart").sort((a, b) => a.a.localeCompare(b.a));
   const discs = layoutAscendancies(nodes, edges, ascendancies, T.ascArt || {}, T.ascFrames || {});
   const out = {
+    overridden: nodes.filter((n) => n.ov),
+    overrideKey: "|",
     discs,
     discByName: new Map(discs.map((d) => [d.name, d])),
     placed: undefined,
@@ -87,6 +90,27 @@ function build(raw) {
   };
   placeAscendancies(out, null);
   return out;
+}
+
+const searchText = (n) => [n.n, ...n.s, n.a || "", KIND[n.k], ...(n.c || [])].join("\n").toLowerCase();
+
+/**
+ * Some nodes read differently for some classes (and Abyssal Lich): GGG's export lists those
+ * versions per node. Show the one for the build's ascendancy, else its class, else the node itself.
+ * Returns true when anything changed.
+ */
+export function applyOverrides(tree, cls, asc) {
+  const key = `${cls || ""}|${asc || ""}`;
+  if (tree.overrideKey === key) return false;
+  tree.overrideKey = key;
+  for (const n of tree.overridden) {
+    const o = (asc && n.ov[asc]) || (cls && n.ov[cls]) || n.base;
+    n.n = o.n;
+    n.s = o.s;
+    n.i = o.i;
+    n.text = searchText(n);
+  }
+  return true;
 }
 
 export const CLASS_ORDER = ["Warrior", "Mercenary", "Duelist", "Ranger", "Huntress", "Sorceress", "Witch", "Monk", "Shadow", "Druid"];
@@ -930,6 +954,7 @@ export function createTreeView(
       activeStart = start;
       activeClass = className || null;
       activeAsc = ascendancy || null;
+      if (applyOverrides(tree, activeClass, activeAsc)) touch();
       if (!show) placeAscendancies(tree, activeAsc);
       preview = add;
       removing = remove;
