@@ -8,6 +8,7 @@ export const SITE_NAME = "Vaal Codex";
 const NAV = [
   { page: "tree", label: "Passive Tree", icon: "book-of-skill.png" },
   { page: "skills", label: "Skill Gems", icon: "uncut-skill-gem.png" },
+  { page: "uniques", label: "Uniques", icon: "unique-icon.png" },
   { page: "regex", label: "Regex Tester", icon: "chaos-orb.png" },
 ];
 

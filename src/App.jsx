@@ -7,6 +7,7 @@ import SearchPalette from "./components/SearchPalette.jsx";
 import Home from "./pages/Home.jsx";
 import PassiveTree from "./tree/PassiveTree.jsx";
 import Skills from "./skills/Skills.jsx";
+import Uniques from "./uniques/Uniques.jsx";
 import RegexTester from "./regex/RegexTester.jsx";
 
 export default function App() {
@@ -34,6 +35,11 @@ export default function App() {
           {page === "regex" && (
             <div className="absolute inset-0 overflow-y-auto">
               <RegexTester />
+            </div>
+          )}
+          {page === "uniques" && (
+            <div className="absolute inset-0 overflow-y-auto">
+              <Uniques param={param} />
             </div>
           )}
           {page === "skills" && (
