@@ -24,7 +24,7 @@ import { useData, dataUrl } from "../data.js";
 import { replaceQuietly } from "../lib/route.js";
 import Loading from "../components/Loading.jsx";
 import AtlasIcon from "../components/AtlasIcon.jsx";
-import { CLASS_ORDER, applyOverrides, createTreeView, prepare, title, KIND } from "./engine.js";
+import { CLASS_ORDER, createTreeView, prepare, title, KIND } from "./engine.js";
 import {
   MAX_ASCENDANCY,
   MAX_PASSIVES,
@@ -356,8 +356,6 @@ function Planner({ tree, active, nodeParam }) {
   const { cls, asc: ascStart, alloc } = build;
   const pick = build.pick || NO_PICKS;
   const asc = ascStart?.a || null;
-  // nodes that read differently for this class / ascendancy (before anything below reads them)
-  if (tree) applyOverrides(tree, cls, asc);
   const start = useMemo(() => tree.classes.find((c) => c.name === cls)?.node || null, [tree, cls]);
 
   const [hover, setHover] = useState(null); // { node, x, y, add, remove, note }
